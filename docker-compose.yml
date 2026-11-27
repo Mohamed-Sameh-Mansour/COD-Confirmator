@@ -1,0 +1,74 @@
+version: "3.9"
+
+services:
+  # 1. FastAPI COD Confirmator V3.0 Application + Beautiful UI Dashboard
+  cod-api:
+    build: .
+    container_name: cod-confirmator-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DB_BACKEND=postgresql
+      - DATABASE_URL=postgresql://openwa:openwa_strong_pass_2026@postgres:5432/cod_confirmator
+      - OPENWA_BASE_URL=http://openwa-api:2785
+      - OPENWA_MOCK_MODE=false
+      - QUEUE_MODE=celery
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+      - openwa-api
+    restart: unless-stopped
+
+  # 2. Official OpenWA WhatsApp API Gateway (https://github.com/rmyndharis/OpenWA)
+  openwa-api:
+    image: ghcr.io/rmyndharis/openwa:latest
+    container_name: openwa-api
+    ports:
+      - "2785:2785"
+    environment:
+      - NODE_ENV=production
+      - ENABLE_SWAGGER=true
+      - ENGINE_TYPE=${OPENWA_ENGINE_TYPE:-whatsapp-web.js}
+      - SEND_PACING_ENABLED=true
+      - SIMULATE_TYPING=true
+      - DATABASE_TYPE=postgres
+      - DATABASE_HOST=postgres
+      - DATABASE_USERNAME=openwa
+      - DATABASE_PASSWORD=openwa_strong_pass_2026
+      - REDIS_ENABLED=true
+      - REDIS_HOST=redis
+    volumes:
+      - openwa_data:/app/data
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+
+  # 3. PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: cod-postgres
+    environment:
+      - POSTGRES_USER=openwa
+      - POSTGRES_PASSWORD=openwa_strong_pass_2026
+      - POSTGRES_DB=cod_confirmator
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  # 4. Redis Queue & Rate Limiting Broker
+  redis:
+    image: redis:7-alpine
+    container_name: cod-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  openwa_data:
+  pg_data:
