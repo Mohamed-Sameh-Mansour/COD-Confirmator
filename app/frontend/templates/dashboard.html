@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COD Confirmator V3.0 — AI-Native SaaS Pipeline (OpenWA Edition)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #0B0D11;
+      --bg-surface: #12151C;
+      --bg-elevated: #181C26;
+      --bg-glass: rgba(24, 28, 38, 0.75);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(16, 185, 129, 0.45);
+      --text-primary: #F3F4F6;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent-emerald: #10B981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-indigo: #6366F1;
+      --accent-indigo-soft: rgba(99, 102, 241, 0.15);
+      --accent-amber: #F59E0B;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
+      --accent-rose: #F43F5E;
+      --accent-rose-soft: rgba(244, 63, 94, 0.15);
+    }
+    body.light {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F1F5F9;
+      --bg-glass: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+    header {
+      min-height: 64px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 12px var(--accent-emerald);
+    }
+    .brand-title { font-weight: 700; font-size: 1.08rem; letter-spacing: -0.01em; }
+    .badge-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid var(--border-focus);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .btn:hover { border-color: var(--accent-emerald); transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent-emerald);
+      color: #052E16;
+      border-color: var(--accent-emerald);
+    }
+    .btn-sim {
+      background: var(--accent-indigo-soft);
+      color: #A5B4FC;
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+    /* Toast Banner */
+    #toastBanner {
+      display: none;
+      margin: 14px 24px 0 24px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-focus);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.65fr 1.15fr;
+      gap: 20px;
+      padding: 18px 24px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 1120px) { .workspace { grid-template-columns: 1fr; } }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--text-primary); }
+    .kpi-sub { font-size: 0.75rem; color: var(--accent-emerald); margin-top: 4px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-indigo-soft);
+      color: #818CF8;
+      border-color: rgba(99, 102, 241, 0.4);
+      font-weight: 600;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th { color: var(--text-secondary); font-weight: 600; font-size: 0.78rem; background: var(--bg-elevated); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); cursor: pointer; }
+    .status-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .st-CONFIRMED { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .st-AWAITING_REPLY, .st-PENDING_CONTACT { background: var(--accent-indigo-soft); color: #818CF8; }
+    .st-MANUAL_CALL { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .st-CANCELLED { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .risk-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .risk-LOW { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .risk-MEDIUM { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .risk-HIGH { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .risk-NONE { background: var(--accent-indigo-soft); color: var(--text-muted); }
+    .risk-strip { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+    .risk-strip .risk-stat { display: flex; flex-direction: column; gap: 2px; }
+    .risk-strip .risk-stat b { font-size: 1.25rem; }
+    .risk-reasons { margin: 8px 0 0; padding: 0 18px 0 0; font-size: 0.76rem; color: var(--text-secondary); line-height: 1.7; }
+    .trace-list { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+    .trace-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+    }
+    .tool-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 290px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg-canvas);
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      white-space: pre-line;
+    }
+    .bubble-bot {
+      align-self: flex-start;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    .bubble-user {
+      align-self: flex-end;
+      background: var(--accent-emerald-soft);
+      border: 1px solid var(--border-focus);
+    }
+    .prompt-bar {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-elevated);
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+    input, select, textarea {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent-emerald); }
+    .context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .context-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-title">COD Confirmator V3.0</span>
+      <span class="badge-pill" id="engineBadge">OpenWA: whatsapp-web.js</span>
+    </div>
+    <div class="nav-actions">
+      <button onclick="runWorkerSweep('anti-ghosting', 0)" title="فحص الطلبات التي مر عليها 6 ساعات فعلية بدون رد">⏰ فحص 6 ساعات (فعلي)</button>
+      <button class="btn-sim" onclick="runWorkerSweep('anti-ghosting', 7)" title="محاكاة مرور 7 ساعات لاختبار إرسال رسالة التذكير فوراً على الطلبات غير المردود عليها">⚡ محاكاة 6 ساعات</button>
+      <button onclick="runWorkerSweep('fallback', 0)" title="فحص الطلبات التي مر عليها 24 ساعة فعلية بدون رد">📞 تصعيد 24 ساعة (فعلي)</button>
+      <button class="btn-sim" onclick="runWorkerSweep('fallback', 25)" title="محاكاة مرور 25 ساعة لاختبار تحويل الطلبات غير المردود عليها إلى MANUAL_CALL فوراً">⚡ محاكاة 24 ساعة (MANUAL_CALL)</button>
+      <a href="/docs" target="_blank" class="btn">⚡ Swagger API</a>
+      <button onclick="resetDemoOrders()" style="border-color:rgba(244,63,94,0.4); color:var(--accent-rose);" title="مسح الطلبات التجريبية القديمة لتبدأ على نظافة">🗑️ تصفير التجارب</button>
+      <button onclick="toggleTheme()">🌓 المظهر</button>
+    </div>
+  </header>
+
+  <div id="toastBanner">
+    <span id="toastText"></span>
+    <button onclick="document.getElementById('toastBanner').style.display='none'" style="padding:2px 8px;">✕</button>
+  </div>
+
+  <main class="workspace">
+    <!-- Left Column -->
+    <div>
+      <!-- 01. Insight Cards -->
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">إجمالي الطلبات (Orders)</div>
+          <div class="kpi-value" id="kpiTotalOrders">0</div>
+          <div class="kpi-sub" id="kpiPipelineValue">0 ج.م إجمالي السلات النشطة</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">نسبة التأكيد الآلي (Confirmed)</div>
+          <div class="kpi-value" id="kpiConfirmRate">0%</div>
+          <div class="kpi-sub" id="kpiConfirmedRev">0 ج.م مبيعات مؤكدة</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">طلبات مضاف لها Upsell</div>
+          <div class="kpi-value" id="kpiUpsellCount">0</div>
+          <div class="kpi-sub">مرة واحدة بحد أقصى لكل طلب</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">طابور الاتصال اليدوي (MANUAL_CALL)</div>
+          <div class="kpi-value" id="kpiManualCount" style="color: var(--accent-amber);">0</div>
+          <div class="kpi-sub">ريسك عالي أو تجاوزت 24 ساعة بدون رد</div>
+        </div>
+      </div>
+
+      <!-- 01b. Risk Distribution -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-head">
+          <div class="section-title">🎯 توزيع الريسك (Risk Scoring)</div>
+          <span class="badge-pill">HIGH ← مكالمة يدوية | MEDIUM / LOW ← واتساب</span>
+        </div>
+        <div class="risk-strip">
+          <div class="risk-stat"><span class="risk-badge risk-HIGH">HIGH</span><b id="riskHighCount">0</b></div>
+          <div class="risk-stat"><span class="risk-badge risk-MEDIUM">MEDIUM</span><b id="riskMediumCount">0</b></div>
+          <div class="risk-stat"><span class="risk-badge risk-LOW">LOW</span><b id="riskLowCount">0</b></div>
+          <div class="risk-stat"><span class="kpi-label">متوسط الريسك</span><b id="riskAvgScore">0</b></div>
+        </div>
+      </div>
+
+      <!-- 02. Filter Table & Records Table -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-head">
+          <div class="section-title">📦 سجل الطلبات الحية (Live Orders Pipeline)</div>
+          <div class="filter-chips">
+            <span class="chip active" onclick="filterOrders('', this)">الكل</span>
+            <span class="chip" onclick="filterOrders('AWAITING_REPLY', this)">بانتظار رد العميل</span>
+            <span class="chip" onclick="filterOrders('CONFIRMED', this)">مؤكد (CONFIRMED)</span>
+            <span class="chip" onclick="filterOrders('MANUAL_CALL', this)">اتصال يدوي (MANUAL_CALL)</span>
+            <span class="chip" onclick="filterOrders('CANCELLED', this)">ملغي (CANCELLED)</span>
+            <span class="chip" onclick="filterOrders('risk:HIGH', this)">🔴 ريسك عالي</span>
+            <span class="chip" onclick="filterOrders('risk:MEDIUM', this)">🟠 ريسك متوسط</span>
+            <span class="chip" onclick="filterOrders('risk:LOW', this)">🟢 ريسك منخفض</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>رقم الطلب</th>
+                <th>العميل والهاتف</th>
+                <th>المنتجات</th>
+                <th>الإجمالي</th>
+                <th>المنصة</th>
+                <th>الريسك / القناة</th>
+                <th>الحالة</th>
+                <th>إجراء بشري</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 03. Multi-Platform Store Ingestion Studio -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-head">
+          <div class="section-title">🚀 إضافة طلب جديد أو رفع ملف CSV (Shopify / WooCommerce / JSON / CSV)</div>
+          <div style="display:flex; gap:8px;">
+            <button onclick="createSampleOrder('shopify')">+ طلب Shopify تجريبي</button>
+            <button onclick="createSampleOrder('woocommerce')">+ طلب WooCommerce تجريبي</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="kpi-label">إدخال طلب سريع (Custom Order)</label>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+              <input id="inpOrderId" placeholder="رقم الطلب (مثال: ORD-2026)" value="ORD-901" />
+              <input id="inpName" placeholder="اسم العميل" value="محمد سامح منصور" />
+              <input id="inpPhone" placeholder="رقم الموبايل المصري (مثال: 01012345678)" value="01012345678" />
+              <input id="inpAddress" placeholder="العنوان بالتفصيل" value="شبين الكوم، شارع الجلاء البحري، المنوفية" />
+              <div style="display:flex; gap:8px;">
+                <input id="inpProduct" placeholder="اسم المنتج" value="سماعة محيطية جيمنج RGB" />
+                <input id="inpPrice" type="number" placeholder="السعر" value="850" style="width:120px;" />
+              </div>
+              <button class="btn-primary" onclick="submitCustomOrder()">إرسال للبايب لاين وتفعيل رسالة الترحيب</button>
+            </div>
+          </div>
+          <div>
+            <label class="kpi-label">رفع دفعة طلبات بصيغة CSV (عربي أو إنجليزي)</label>
+            <textarea id="inpCsvText" rows="6" class="mono" style="margin-top:6px;">store_order_id,customer_name,customer_phone,shipping_address,product_name,quantity,unit_price
+CSV-501,أحمد طارق,01122334455,مدينة نصر القاهرة,كيبورد ميكانيكال,1,1200
+CSV-502,سارة محمود,01233445566,سموحة الإسكندرية,ساعة ذكية ألترا,1,950</textarea>
+            <button style="margin-top:8px; width:100%;" onclick="submitCsvBatch()">📥 استيراد دفعة الـ CSV في الطابور</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04. Context Cards -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">🧠 بطاقات المعرفة وسياسات المتجر (Hybrid RAG Store_Knowledge)</div>
+        </div>
+        <div class="context-grid" id="knowledgeGrid"></div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div>
+      <!-- 05. Interactive Chat & Voice Note Simulator -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-head">
+          <div class="section-title">💬 محاكي محادثات الواتساب والبصمات الصوتية (OpenWA + Groq Whisper + Gemini)</div>
+          <span class="badge-pill" id="activeOrderBadge">اختر طلباً من الجدول</span>
+        </div>
+        <div id="riskDetails" style="margin-bottom: 10px;"></div>
+        <div class="chat-box" id="chatHistoryBox">
+          <div style="color: var(--text-muted); text-align:center; margin-top:90px;">اختر أي طلب من الجدول أو أنشئ طلباً جديداً لبدء المحادثة الحية</div>
+        </div>
+        <div class="prompt-bar">
+          <input id="chatInput" placeholder="اكتب رد العميل باللهجة المصرية (مثال: بكام الشحن؟ / أيوه العنوان مظبوط / ضيف العرض)..." onkeydown="if(event.key==='Enter') sendSimulatedCustomerTurn('text')" />
+          <button class="btn-primary" onclick="sendSimulatedCustomerTurn('text')">إرسال نص</button>
+          <button onclick="sendSimulatedCustomerTurn('audio')" title="محاكاة إرسال بصمة صوتية (Voice Note) عبر Groq Whisper-Large-V3">🎙️ بصمة صوتية</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+          <span class="chip" onclick="quickPrompt('هو الشحن للمنوفية بكام وبيوصل في كام يوم؟')">سؤال عن الشحن (RAG)</span>
+          <span class="chip" onclick="quickPrompt('أيوه تمام العنوان صحيح أكد الأوردر')">تأكيد الطلب (confirm_order)</span>
+          <span class="chip" onclick="quickPrompt('موافق ضيف العرض بتاع الباور بانك للأوردر')">قبول العرض (upsell_product)</span>
+          <span class="chip" onclick="quickPrompt('معلش الغي الطلب مش عايزه')">إلغاء الطلب (cancel_order)</span>
+          <span class="chip" onclick="quickPrompt('فعل الطلب من جديد وأكده لو سمحت')">🔄 إعادة تفعيل الطلب الملغي</span>
+        </div>
+      </div>
+
+      <!-- 06. Thinking Traces & Tool Call Chips -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">⚡ سجل تفكير الوكيل واستدعاء الأدوات (Agent Thinking & Tool Traces)</div>
+        </div>
+        <div class="trace-list" id="traceList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let selectedOrderId = null;
+    let selectedOrderPhone = null;
+    let currentFilterStatus = '';
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.style.display = 'flex';
+    }
+
+    async function resetDemoOrders() {
+      const res = await fetch('/api/v1/orders/reset-demo', {method: 'POST'});
+      const data = await res.json();
+      selectedOrderId = null;
+      selectedOrderPhone = null;
+      document.getElementById('activeOrderBadge').textContent = 'اختر طلباً من الجدول';
+      document.getElementById('chatHistoryBox').innerHTML = '<div style="color: var(--text-muted); text-align:center; margin-top:90px;">تم تصفير التجارب — أنشئ طلباً جديداً للبدء</div>';
+      if (data.message_ar) showToast(data.message_ar);
+      await loadDashboard();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/v1/dashboard/summary');
+      const data = await res.json();
+
+      document.getElementById('engineBadge').textContent = `OpenWA: ${data.openwa_profile.engine} (${data.openwa_profile.estimated_ram_mb})`;
+      document.getElementById('kpiTotalOrders').textContent = data.metrics.total_orders;
+      const cancelledVal = data.metrics.cancelled_value ? ` (ملغي: ${data.metrics.cancelled_value} ج.م)` : '';
+      document.getElementById('kpiPipelineValue').textContent = `${data.metrics.total_pipeline_value} ج.م سلات نشطة${cancelledVal}`;
+      document.getElementById('kpiConfirmRate').textContent = `${data.metrics.confirmation_rate_percent}%`;
+      document.getElementById('kpiConfirmedRev').textContent = `${data.metrics.confirmed_revenue} ج.م مبيعات مؤكدة`;
+      document.getElementById('kpiUpsellCount').textContent = data.metrics.upsell_orders_count;
+      document.getElementById('kpiManualCount').textContent = data.metrics.status_breakdown.MANUAL_CALL || 0;
+      const rb = data.metrics.risk_breakdown || {};
+      document.getElementById('riskHighCount').textContent = rb.HIGH || 0;
+      document.getElementById('riskMediumCount').textContent = rb.MEDIUM || 0;
+      document.getElementById('riskLowCount').textContent = rb.LOW || 0;
+      document.getElementById('riskAvgScore').textContent = data.metrics.avg_risk_score || 0;
+
+      renderOrdersTable(data.orders);
+      renderKnowledgeCards(data.knowledge_base);
+      renderTraces(data.agent_traces);
+
+      if (!selectedOrderId && data.orders.length > 0) {
+        selectOrder(data.orders[0].id, data.orders[0].customer_phone, data.orders[0].store_order_id);
+      } else if (selectedOrderId) {
+        loadOrderChat(selectedOrderId);
+      }
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function riskBadge(o) {
+      if (!o.risk_level) return '<span class="risk-badge risk-NONE">—</span>';
+      const icon = o.contact_channel === 'MANUAL_CALL' ? '📞' : '💬';
+      const was = o.initial_risk_score !== o.risk_score
+        ? ` <span class="mono" style="color:var(--text-muted); font-size:0.68rem;">(كان ${o.initial_risk_score})</span>` : '';
+      const tip = escapeHtml((o.risk_reasons || []).join('\n'));
+      return `<span class="risk-badge risk-${o.risk_level}" title="${tip}">${o.risk_level} · ${o.risk_score}</span> ${icon}${was}`;
+    }
+
+    function renderRiskDetails(order) {
+      const box = document.getElementById('riskDetails');
+      if (!order || !order.risk_level) { box.innerHTML = ''; return; }
+      const channel = order.contact_channel === 'MANUAL_CALL' ? '📞 اتصال يدوي' : '💬 واتساب';
+      const reasons = (order.risk_reasons || []).map(r => `<li>${escapeHtml(r)}</li>`).join('');
+      box.innerHTML = `
+        <div>${riskBadge(order)} <span style="font-size:0.78rem; color:var(--text-secondary);">القناة: ${channel}</span></div>
+        <ul class="risk-reasons">${reasons}</ul>`;
+    }
+
+    async function submitCallOutcome(orderId, selectEl) {
+      const outcome = selectEl.value;
+      if (!outcome) return;
+      const res = await fetch(`/api/v1/orders/${orderId}/call-outcome`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({outcome})
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast('⚠️ ' + (data.message || 'تعذر تسجيل نتيجة المكالمة')); selectEl.value = ''; return; }
+      showToast(`📞 تم تسجيل نتيجة المكالمة — الريسك ${data.risk_before.score} ← ${data.risk_after.score} (${data.risk_after.level})`);
+      await loadDashboard();
+    }
+
+    function renderOrdersTable(orders) {
+      const tbody = document.getElementById('ordersTableBody');
+      let filtered = orders;
+      if (currentFilterStatus.startsWith('risk:')) {
+        filtered = orders.filter(o => o.risk_level === currentFilterStatus.slice(5));
+      } else if (currentFilterStatus) {
+        filtered = orders.filter(o => o.status === currentFilterStatus);
+      }
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">لا توجد طلبات مطابقة</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(o => `
+        <tr onclick="selectOrder(${o.id}, '${o.customer_phone}', '${o.store_order_id}')">
+          <td class="mono">#${o.id}</td>
+          <td class="mono">${o.store_order_id}</td>
+          <td><strong>${o.customer_name}</strong><br/><span class="mono" style="color:var(--text-secondary)">${o.customer_phone}</span></td>
+          <td>${o.products_summary}</td>
+          <td class="mono"><strong>${o.total_amount} EGP</strong></td>
+          <td><span class="chip">${o.platform}</span></td>
+          <td>${riskBadge(o)}</td>
+          <td><span class="status-badge st-${o.status}">${o.status}</span></td>
+          <td onclick="event.stopPropagation()">
+            ${o.status === 'MANUAL_CALL' ? `
+            <select onchange="submitCallOutcome(${o.id}, this)" style="padding:4px 6px; font-size:0.75rem; width:auto; margin-bottom:4px;">
+              <option value="">📞 نتيجة المكالمة...</option>
+              <option value="confirmed">أكد الأوردر</option>
+              <option value="cancelled">ألغى الأوردر</option>
+              <option value="no_answer">لم يرد</option>
+              <option value="wrong_number">رقم خاطئ</option>
+              <option value="call_back_later">يطلب معاودة الاتصال</option>
+            </select><br/>` : ''}
+            <select onchange="overrideStatus(${o.id}, this.value)" style="padding:4px 6px; font-size:0.75rem; width:auto;">
+              <option value="">تغيير الحالة...</option>
+              <option value="CONFIRMED">CONFIRMED</option>
+              <option value="MANUAL_CALL">MANUAL_CALL</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderKnowledgeCards(items) {
+      const grid = document.getElementById('knowledgeGrid');
+      grid.innerHTML = items.map(k => `
+        <div class="context-card">
+          <div style="font-weight:700; color:var(--accent-emerald); margin-bottom:4px;">📌 ${k.topic}</div>
+          <div style="color:var(--text-secondary); font-size:0.78rem;">${k.content}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTraces(traces) {
+      const box = document.getElementById('traceList');
+      if (!traces.length) {
+        box.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">لا توجد عمليات مسجلة بعد</div>';
+        return;
+      }
+      box.innerHTML = traces.map(t => `
+        <div class="trace-item">
+          <div>
+            <span class="mono" style="color:var(--text-muted)">[${t.stage}]</span>
+            <span style="margin-right:6px;">${t.message}</span>
+          </div>
+          ${t.tool_name ? `<span class="tool-chip">🔧 ${t.tool_name}()</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function selectOrder(orderId, phone, storeOrderId) {
+      selectedOrderId = orderId;
+      selectedOrderPhone = phone;
+      document.getElementById('activeOrderBadge').textContent = `الطلب النشط: ${storeOrderId} (${phone})`;
+      await loadOrderChat(orderId);
+    }
+
+    async function loadOrderChat(orderId) {
+      const res = await fetch(`/api/v1/orders/${orderId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      renderRiskDetails(data.order);
+      const box = document.getElementById('chatHistoryBox');
+      if (!data.chat_history.length) {
+        box.innerHTML = '<div style="color:var(--text-muted); text-align:center; margin-top:80px;">لا توجد رسائل لهذا الطلب بعد</div>';
+        return;
+      }
+      box.innerHTML = data.chat_history.map(m => `
+        <div class="bubble ${m.sender_type === 'user' ? 'bubble-user' : 'bubble-bot'}">
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:3px;">
+            ${m.sender_type === 'user' ? (m.media_type === 'audio' ? '🎙️ العميل (بصمة صوتية - Groq Whisper)' : '👤 العميل') : (m.sender_type === 'system' ? '⚙️ النظام (System Escalation)' : '🤖 البوت الذكي (COD Confirmator)')}
+          </div>
+          <div>${m.message_text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function filterOrders(status, el) {
+      currentFilterStatus = status;
+      document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      loadDashboard();
+    }
+
+    async function submitCustomOrder() {
+      const randPhoneSuffix = Math.floor(Math.random() * 8999 + 1000);
+      const rawPhone = document.getElementById('inpPhone').value;
+      const payload = {
+        store_order_id: document.getElementById('inpOrderId').value + '-' + Math.floor(Math.random()*900+100),
+        customer_name: document.getElementById('inpName').value,
+        customer_phone: rawPhone,
+        shipping_address: document.getElementById('inpAddress').value,
+        product_name: document.getElementById('inpProduct').value,
+        unit_price: parseFloat(document.getElementById('inpPrice').value || '500'),
+        quantity: 1
+      };
+      const res = await fetch('/api/webhooks/store?platform=custom_json', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.orders && data.orders.length) {
+        const created = data.orders[0];
+        selectedOrderId = created.id;
+        selectedOrderPhone = created.customer_phone;
+        showToast(`✅ تم إنشاء الطلب ${created.store_order_id} وإرسال رسالة الترحيب للعميل بنجاح!`);
+      }
+      await loadDashboard();
+    }
+
+    async function createSampleOrder(platform) {
+      const randId = Math.floor(Math.random() * 9000 + 1000);
+      const randPhone = "010" + Math.floor(Math.random() * 89999999 + 10000000);
+      let payload = {};
+      if (platform === 'shopify') {
+        payload = {
+          id: randId,
+          total_price: "1350.00",
+          shipping_address: {
+            first_name: "يوسف", last_name: "إبراهيم", phone: randPhone,
+            address1: "شارع التحرير", city: "الدقي", province: "الجيزة"
+          },
+          line_items: [{product_id: 301, title: "سماعة أبل إيربودز برو", quantity: 1, price: "1300.00"}]
+        };
+      } else {
+        payload = {
+          id: randId,
+          total: "920.00",
+          billing: {
+            first_name: "منى", last_name: "عبدالله", phone: randPhone,
+            address_1: "شارع فؤاد", city: "وسط البلد", state: "الإسكندرية"
+          },
+          line_items: [{product_id: 401, name: "باور بانك أنكر 20000", quantity: 1, price: 870.0}]
+        };
+      }
+      const res = await fetch(`/api/webhooks/store?platform=${platform}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.orders && data.orders.length) {
+        const created = data.orders[0];
+        selectedOrderId = created.id;
+        selectedOrderPhone = created.customer_phone;
+        showToast(`✅ تم إنشاء طلب ${platform} تجريبي (${created.store_order_id}) — جرب عليه محاكاة الـ 6 أو 24 ساعة قبل أن يرد العميل!`);
+      }
+      await loadDashboard();
+    }
+
+    async function submitCsvBatch() {
+      const csvContent = document.getElementById('inpCsvText').value;
+      const res = await fetch('/api/webhooks/store/csv', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({csv_content: csvContent})
+      });
+      const data = await res.json();
+      showToast(`📥 تم استيراد ${data.ingested_count || 0} طلبات من ملف الـ CSV بنجاح!`);
+      await loadDashboard();
+    }
+
+    function quickPrompt(text) {
+      document.getElementById('chatInput').value = text;
+      sendSimulatedCustomerTurn('text');
+    }
+
+    async function sendSimulatedCustomerTurn(mode) {
+      if (!selectedOrderPhone) {
+        showToast('⚠️ اختر طلباً من الجدول أولاً أو أضف طلباً جديداً!');
+        return;
+      }
+      const text = document.getElementById('chatInput').value.trim() || 'أيوه تمام العنوان مظبوط أكد الأوردر';
+      let webhookPayload = {
+        event: "message.received",
+        sessionId: "cod-confirmator-session",
+        data: {
+          id: "sim-msg-" + Date.now() + "-" + Math.floor(Math.random()*1000),
+          chatId: selectedOrderPhone + "@c.us",
+          fromMe: false,
+          isGroup: false
+        }
+      };
+      if (mode === 'audio') {
+        webhookPayload.data.type = "ptt";
+        webhookPayload.data.mimeType = "audio/ogg";
+        webhookPayload.data.mediaBase64 = btoa("OggS_simulated_egyptian_voice_note_audio_stream_bytes_1234567890");
+        webhookPayload.data.simulatedTranscript = text;
+      } else {
+        webhookPayload.data.type = "chat";
+        webhookPayload.data.body = text;
+      }
+
+      document.getElementById('chatInput').value = '';
+      await fetch('/api/whatsapp/incoming', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(webhookPayload)
+      });
+      await loadDashboard();
+    }
+
+    async function overrideStatus(orderId, status) {
+      if (!status) return;
+      await fetch(`/api/v1/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status})
+      });
+      showToast(`✅ تم تحديث حالة الطلب #${orderId} يدوياً إلى ${status}`);
+      await loadDashboard();
+    }
+
+    async function runWorkerSweep(type, simulateHours = 0) {
+      const base = type === 'anti-ghosting' ? '/api/v1/workers/run-anti-ghosting' : '/api/v1/workers/run-fallback-escalation';
+      const res = await fetch(`${base}?simulate_hours=${simulateHours}`, {method: 'POST'});
+      const data = await res.json();
+      if (data.message_ar) {
+        showToast(data.message_ar);
+      }
+      await loadDashboard();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>

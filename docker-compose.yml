@@ -1,0 +1,90 @@
+services:
+  # 1. FastAPI COD Confirmator + Dashboard (SQLite database stored in the cod_data volume)
+  cod-api:
+    build: .
+    image: cod-confirmator:latest
+    container_name: cod-confirmator-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # ENVIRONMENT / DEBUG are forced. DEV_MODE_SKIP_SIGNATURE comes from .env:
+      # "true" = local trial (dashboard forms work), "false" = real deployment (webhooks must be signed)
+      - ENVIRONMENT=production
+      - DEBUG=false
+      - DEV_MODE_SKIP_SIGNATURE=${DEV_MODE_SKIP_SIGNATURE:-false}
+      - DB_BACKEND=sqlite
+      - SQLITE_DB_PATH=/data/cod_confirmator.db
+      - DATABASE_URL=sqlite:////data/cod_confirmator.db
+      - OPENWA_BASE_URL=http://openwa-api:2785
+      - OPENWA_MOCK_MODE=false
+      - QUEUE_MODE=auto
+    volumes:
+      - cod_data:/data
+    depends_on:
+      - openwa-api
+    restart: unless-stopped
+
+  # 2. Runs the anti-ghosting reminder and the 24h manual-call escalation sweeps automatically
+  scheduler:
+    image: cod-confirmator:latest   # same image as cod-api (built once)
+    container_name: cod-scheduler
+    command: ["python", "scripts/run_scheduler.py"]
+    environment:
+      - SCHEDULER_BASE_URL=http://cod-api:8000
+      - SWEEP_INTERVAL_SECONDS=900
+    healthcheck:
+      disable: true
+    depends_on:
+      - cod-api
+    restart: unless-stopped
+
+  # 3. Official OpenWA WhatsApp API Gateway (https://github.com/rmyndharis/OpenWA)
+  openwa-api:
+    image: ghcr.io/rmyndharis/openwa:latest
+    container_name: openwa-api
+    ports:
+      - "127.0.0.1:2785:2785"   # reachable from the server itself only (use an SSH tunnel to scan the QR)
+    environment:
+      - NODE_ENV=production
+      - ENABLE_SWAGGER=true
+      - ENGINE_TYPE=${OPENWA_ENGINE_TYPE:-whatsapp-web.js}
+      - SEND_PACING_ENABLED=true
+      - SIMULATE_TYPING=true
+      - SSRF_ALLOWED_HOSTS=cod-api
+      - DATABASE_TYPE=postgres
+      - DATABASE_HOST=postgres
+      - DATABASE_USERNAME=openwa
+      - DATABASE_PASSWORD=${OPENWA_DB_PASSWORD:-openwa_strong_pass_2026}
+      - REDIS_ENABLED=true
+      - REDIS_HOST=redis
+    volumes:
+      - openwa_data:/app/data
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+
+  # 4. PostgreSQL (used by OpenWA only; the COD app itself uses SQLite)
+  postgres:
+    image: postgres:16-alpine
+    container_name: cod-postgres
+    environment:
+      - POSTGRES_USER=openwa
+      - POSTGRES_PASSWORD=${OPENWA_DB_PASSWORD:-openwa_strong_pass_2026}
+      - POSTGRES_DB=cod_confirmator
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # 5. Redis (used by OpenWA only)
+  redis:
+    image: redis:7-alpine
+    container_name: cod-redis
+    restart: unless-stopped
+
+volumes:
+  cod_data:
+  openwa_data:
+  pg_data:

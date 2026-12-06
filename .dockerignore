@@ -1,0 +1,15 @@
+# Secrets & local data must never be baked into the image
+.env
+*.db
+*.db-journal
+
+# Dev-only files
+venv/
+.venv/
+tests/
+docs/
+.git/
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/

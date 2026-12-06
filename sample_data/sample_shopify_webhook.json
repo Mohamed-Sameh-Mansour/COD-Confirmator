@@ -1,0 +1,21 @@
+{
+  "id": 99887766,
+  "order_number": 1042,
+  "total_price": "1350.00",
+  "shipping_address": {
+    "first_name": "محمد",
+    "last_name": "سامح",
+    "phone": "01092040571",
+    "address1": "شارع الجلاء البحري",
+    "city": "شبين الكوم",
+    "province": "المنوفية"
+  },
+  "line_items": [
+    {
+      "product_id": 501,
+      "title": "سماعة جيمنج محيطية",
+      "quantity": 1,
+      "price": "1300.00"
+    }
+  ]
+}

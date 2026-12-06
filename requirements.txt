@@ -1,0 +1,13 @@
+# Core Web & API Framework
+fastapi>=0.92.0
+uvicorn[standard]>=0.17.6
+pydantic>=1.10.4
+python-dotenv>=1.0.0
+python-multipart>=0.0.5
+httpx>=0.23.3
+
+# Optional Production Queue & PostgreSQL Drivers (Uncomment when deploying with Docker / Redis / Postgres)
+# celery>=5.3.0
+# redis>=5.0.0
+# psycopg2-binary>=2.9.9
+# pytest>=8.0.0
