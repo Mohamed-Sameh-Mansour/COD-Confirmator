@@ -2,12 +2,10 @@
 
 **نظام متكامل وجاهز للإنتاج (Production-Ready Modular SaaS) لأتمتة تأكيد طلبات الدفع عند الاستلام (Cash on Delivery) عبر واتساب باللهجة المصرية — يجمع بين تحليل المخاطر (Risk Scoring)، تفريغ البصمات الصوتية، والذكاء الاصطناعي الهجين مع حماية كاملة من حظر الأرقام.**
 
-[](https://www.python.org/)
-[](https://fastapi.tiangolo.com/)
-[](https://github.com/rmyndharis/OpenWA)
-[](https://aistudio.google.com/)
-[](https://console.groq.com/)
-[](#10-الاختبارات-الآلية-test-suite)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.92%2B-009688?logo=fastapi&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-211-brightgreen)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 ---
 
@@ -16,7 +14,7 @@
 1. [نظرة عامة والمشكلة التي يعالجها المشروع](#1-نظرة-عامة-والمشكلة-التي-يعالجها-المشروع)
 2. [معمارية النظام ودورة حياة الطلب](#2-معمارية-النظام-ودورة-حياة-الطلب)
 3. [محرك تقييم المخاطر والتوجيه الذكي](#3-محرك-تقييم-المخاطر-والتوجيه-الذكي)
-4. [الذكاء الاصطناعي الهجين، الـ Hybrid RAG، وتفريغ الصوتيات](#4-الذكاء-الاصطناعي-الهجين-الـ-hybrid-rag-وتفريغ-الصوتيات)
+4. [الذكاء الاصطناعي الهجين، الـ Hybrid RAG، وتفريغ الصوتيات](#4-الذكاء-الاصطناعي-الهجين،-الـ-hybrid-rag،-وتفريغ-الصوتيات)
 5. [بروتوكول الحماية من الحظر وتكامل OpenWA](#5-بروتوكول-الحماية-من-الحظر-وتكامل-openwa)
 6. [تصميم قاعدة البيانات (Database Schema)](#6-تصميم-قاعدة-البيانات-database-schema)
 7. [هيكل المشروع الموديولار](#7-هيكل-المشروع-الموديولار)
@@ -32,7 +30,7 @@
 في التجارة الإلكترونية المعتمدة على الدفع عند الاستلام (**COD**) داخل السوق المصري، يواجه أصحاب المتاجر خسائر مباشرة من ثلاثة محاور:
 * **مرتجعات الشحن (RTO):** شحن طلبات لعملاء بتاريخ إلغاءات متكررة أو بعناوين غير واضحة أو أرقام خاطئة.
 * **تسرب المبيعات عند التأخير:** تأخر موظفي خدمة العملاء في الاتصال يؤدي لنسيان العميل للطلب أو إلغائه عند الاستلام.
-* **حظر أرقام الواتساب:** استخدام أدوات غير منضبطة لإرسال رسائل متزامنة بدون فواصل زمنية أو تصفية للعملاء عاليي الخطورة.
+* **حظر أرقام واتساب:** استخدام أدوات غير منضبطة لإرسال رسائل متزامنة بدون فواصل زمنية أو تصفية للعملاء عاليي الخطورة.
 
 يقدم **COD Confirmator** خط إنتاج برمجياً متكاملاً (**Full SaaS Pipeline**) مجاني التكلفة في حزمة الـ AI و الـ STT، يربط متاجر **Shopify** و **WooCommerce** و **Custom JSON / CSV** مع بوابة **[OpenWA](https://github.com/rmyndharis/OpenWA)** لإدارة دورة التأكيد والـ Upsell تلقائياً باللهجة المصرية.
 
@@ -86,11 +84,11 @@ flowchart TD
 | **صحة الهاتف والاسم** | رقم موبايل لا يطابق `010/011/012/015` أو اسم افتراضي/قصير | `+15` للهاتف + `+5` للاسم |
 
 ### التوجيه والتحديث الديناميكي بعد التواصل (`apply_event`)
-* **عتبات التوجيه (قابلة للتعديل في `.env`):**
+* **عتبات التوجيه (قابلة للتعديل في `.env` عبر `RISK_MEDIUM_THRESHOLD` و `RISK_HIGH_THRESHOLD`، وقيمهما الافتراضية 25 و 50):**
   * `LOW` (`< 25`) و `MEDIUM` (`25 – 49`) ← يُوجَّه إلى **WhatsApp**.
   * `HIGH` (`>= 50`) ← يُوجَّه مباشرة إلى **`MANUAL_CALL`** بدون إرسال واتساب.
 * **تغير النقاط بعد التفاعل (`EVENT_DELTAS`):**
-  * تأكيد في المكالمة (`call_confirmed`): **`-30`** | تأكيد على الواتساب (`whatsapp_confirmed`): **`-20`**
+  * تأكيد في المكالمة (`call_confirmed`): **`-30`** | تأكيد على واتساب (`whatsapp_confirmed`): **`-20`**
   * تصحيح/تأكيد العنوان (`address_verified`): **`-10`** | رد العميل بدون قرار نهائي: **`-5`**
   * طلب معاودة الاتصال (`call_back_later`): **`+5`** | عدم الرد (`no_answer`): **`+15`**
   * إلغاء الطلب (`cancelled`): **`+30`** | رقم خاطئ (`wrong_number`): **`+40`**
@@ -101,7 +99,7 @@ flowchart TD
 
 ### أ. تفريغ البصمات الصوتية (`GroqWhisperSTTService`)
 1. عند استقبال رسالة `ptt` أو `audio/*` من OpenWA، يتحقق `OpenWAMediaHandler` من وجود `mediaBase64` أو يحمّل الصوت عبر `mediaUrl`.
-2. يفحص `AudioValidator` الصيغة (`.ogg`, `.mp3`, `.wav`, `.m4a`, `.webm`, `.flac`) والحجم (حد أقصى **25MB**).
+2. يفحص `AudioValidator` الصيغة (`.ogg`, `.mp3`, `.wav`, `.m4a`, `.webm`, `.flac`, `.mp4`) والحجم (حد أقصى **25MB**).
 3. يُرسل الملف إلى **Groq `whisper-large-v3`** مع تهيئة سياقية باللهجة المصرية (`language="ar"` + `EGYPTIAN_DIALECT_PROMPT`) ليعيد النص في أقل من ثانية.
 
 ### ب. محرك البحث الهجين (`HybridRAGService`)
@@ -120,7 +118,7 @@ flowchart TD
 
 ## 5. بروتوكول الحماية من الحظر وتكامل OpenWA
 
-1. **حل معرفات الخصوصية (`@lid` Resolution):** تدعم بوابة [OpenWA](https://github.com/rmyndharis/OpenWA) معالجة الرسائل الواردة بمعرّف `@lid` عبر الاستعلام عن رقم الهاتف الحقيقي (`lookup_lid`) ورفض رسائل المجموعات (`@g.us`) والرسائل الصادرة من نفس الحساب (`fromMe`).
+1. **حل معرفات الخصوصية (`@lid` Resolution):** تدعم بوابة [OpenWA](https://github.com/rmyndharis/OpenWA) معالجة الرسائل الواردة بمعرّف `@lid` عبر الاستعلام عن رقم الهاتف الحقيقي (`OpenWAClient.resolve_lid_to_phone`) ورفض رسائل المجموعات (`@g.us`) والرسائل الصادرة من نفس الحساب (`fromMe`).
 2. **منع الإرسال المتزامن (`ThrottleTaskWorker`):** إدراج تأخير عشوائي بين **15 و 30 ثانية** بين كل رسالة وأخرى، وتحديد سقف **20 رسالة/ساعة** في مرحلة الإحماء الأولى (يؤجل الفائض تلقائياً للساعة التالية).
 3. **إدارة الجلسات والـ Webhooks (`OpenWASessionManager`):** يدعم محرك **`whatsapp-web.js`** (~300–500MB RAM، أمان أعلى ضد الحظر) أو **`baileys`** (~30–80MB RAM، خفيف على الموارد)، مع تسجيل الـ Webhook بآلية Idempotent وفلترة رسائل المجموعات.
 4. **بروتوكول تجهيز الشريحة (SIM Warm-up):**
@@ -131,11 +129,11 @@ flowchart TD
 
 ## 6. تصميم قاعدة البيانات (Database Schema)
 
-يدعم `DatabaseManager` العمل بـ **SQLite** (افتراضياً في التطوير) و **PostgreSQL** (في الإنتاج) مع تنفيذ **Auto-Migration** آمن عند بدء التشغيل:
+يدعم `DatabaseManager` العمل بـ **SQLite** (وهو ما يعمل به التطبيق افتراضياً، بما في ذلك حاوية `cod-api` في `docker-compose.yml`) أو **PostgreSQL** (متاح عبر `DB_BACKEND=postgresql`، لكن حاوية `postgres` في الملف الحالي مخصصة لبوابة OpenWA وليست قاعدة بيانات التطبيق) مع تنفيذ **Auto-Migration** آمن عند بدء التشغيل:
 
 | الجدول | أهم الأعمدة | الوظيفة |
 | :--- | :--- | :--- |
-| **`Orders`** | `id`, `store_order_id`, `customer_name`, `customer_phone`, `shipping_address`, `cart_items`, `total_amount`, `status`, `platform`, `reminder_sent`, `risk_score`, `risk_level`, `risk_reasons`, `contact_channel`, `initial_risk_score`, `initial_risk_level`, `created_at`, `updated_at` | حفظ بيانات الطلب، عناصر السلة والسعر، الحالة، وتفاصيل تقييم المخاطر وقناة التواصل. |
+| **`Orders`** | `id`, `store_order_id`, `customer_name`, `customer_phone`, `shipping_address`, `cart_items`, `total_amount`, `status`, `platform`, `reminder_sent`, `risk_score`, `risk_level`, `risk_reasons`, `contact_channel`, `initial_risk_score`, `created_at`, `updated_at` | حفظ بيانات الطلب، عناصر السلة والسعر، الحالة، وتفاصيل تقييم المخاطر وقناة التواصل. |
 | **`Chat_History`** | `message_id`, `order_id`, `sender_type` (`user`/`bot`/`system`), `message_text`, `media_type` (`text`/`audio`), `external_message_id`, `timestamp` | حفظ سياق المحادثة للـ LLM ومنع تكرار معالجة نفس رسالة الـ Webhook (`external_message_id`). |
 | **`Store_Knowledge`** | `id`, `topic`, `content`, `keywords`, `category`, `metadata`, `updated_at` | تخزين سياسات الشحن والاسترجاع والدفع وعروض الـ Upsell لنظام الـ Hybrid RAG. |
 
@@ -162,8 +160,8 @@ COD-Confirmator/
 │   ├── api/
 │   │   ├── deps.py              # ServiceContainer (Dependency Injection)
 │   │   └── v1/endpoints/        # store_webhooks.py, whatsapp_webhooks.py, orders_admin.py, health.py
-│   ├── frontend/templates/      # dashboard.html, styles.css, app.js
-│   └── main.py                  # FastAPI App + Dashboard & Static Assets Routes
+│   ├── frontend/templates/      # dashboard.html (CSS/JS مضمّنة)، styles.css + app.js (غير مخدومين حالياً)
+│   └── main.py                  # FastAPI App + Dashboard Route (`/`)
 ├── tests/                       # 211 اختباراً across phase1, phase2, phase3, phase4
 ├── scripts/                     # seed_knowledge.py, init_openwa_session.py, run_scheduler.py, run_all_tests.py
 ├── sample_data/                 # sample_orders_egypt.csv, sample_shopify_webhook.json
@@ -171,6 +169,7 @@ COD-Confirmator/
 ├── Dockerfile
 ├── docker-compose.yml           # cod-api + openwa-api + postgres + redis + scheduler
 ├── .dockerignore
+├── .gitignore
 ├── .env.example
 └── requirements.txt
 ```
@@ -178,6 +177,8 @@ COD-Confirmator/
 ---
 
 ## 8. التشغيل المحلي للتطوير وأمثلة الاختبار السريع
+
+**المتطلبات المسبقة:** Python **3.11** (وهي نسخة صورة الـ Docker الرسمية) لتشغيل البيئة الافتراضية، أو Docker + Docker Compose لمسار الحاويات في القسم 9.
 
 ```bash
 # 1. استنساخ المستودع وتجهيز البيئة الافتراضية
@@ -203,7 +204,7 @@ uvicorn app.main:app --reload --port 8000
 
 ### أمثلة سريعة عبر `curl`
 
-**1. إرسال طلب Custom JSON (يتم حساب الريسك وتوجيهه تلقائياً):**
+**1. إرسال طلب Custom JSON (يتم حساب المخاطر وتوجيهه تلقائياً):**
 ```bash
 curl -X POST "http://localhost:8000/api/webhooks/store?platform=custom_json" \
   -H "Content-Type: application/json" \
@@ -230,10 +231,8 @@ curl -X POST http://localhost:8000/api/v1/orders/1/call-outcome \
 ## 9. النشر الإنتاجي وتأمين السيرفر
 
 ### أ. خطوات التشغيل عبر `Docker Compose`
-1. جهز ملف `.env` الإنتاجي بالقيم الحقيقية:
+1. جهز ملف `.env` الإنتاجي بالقيم الحقيقية (`ENVIRONMENT` و `DEBUG` مضبوطان بالفعل داخل `docker-compose.yml`، فلا حاجة لضبطهما هنا):
    ```env
-   ENVIRONMENT="production"
-   DEBUG="false"
    DEV_MODE_SKIP_SIGNATURE="false"
    OPENWA_MOCK_MODE="false"
 
@@ -254,12 +253,13 @@ curl -X POST http://localhost:8000/api/v1/orders/1/call-outcome \
    docker exec openwa-api cat /app/data/.api-key
    python scripts/init_openwa_session.py --webhook-url http://cod-api:8000/api/whatsapp/incoming
    ```
-4. افتح `http://localhost:2785` وامسح رمز الـ **QR** بهاتف الـ WhatsApp Business.
+4. افتح `http://localhost:2785` وامسح رمز الـ **QR** بهاتف الـ WhatsApp Business (المنفذ مربوط بـ `127.0.0.1` على السيرفر فقط، فعلى سيرفر بعيد استخدم SSH tunnel مثل `ssh -L 2785:localhost:2785 user@server`).
 
 ### ب. قائمة تدقيق الأمان قبل الإطلاق العام (Production Checklist)
 * تفعيل `DEV_MODE_SKIP_SIGNATURE="false"` لرفض أي Webhook بدون توقيع `HMAC-SHA256` سليم.
 * حماية مسارات الإدارة ولوحة التحكم (`/`, `/api/v1/*`) خلف Reverse Proxy (Nginx / Caddy) بمصادقة Basic Auth أو VPN.
 * تعطيل أو حجب مسار `POST /api/v1/orders/reset-demo` في بيئة الإنتاج العام.
+* صورة `cod-api` تعمل أصلاً بمستخدم غير جذري (`appuser`) وفيها `HEALTHCHECK` على `/health`؛ احتفظ بالاثنين عند أي تعديل على `Dockerfile`.
 
 ---
 
@@ -271,13 +271,10 @@ curl -X POST http://localhost:8000/api/v1/orders/1/call-outcome \
 | :--- | :--- | :---: | :--- |
 | **Phase 1** | `tests/phase1_core_and_db/test_phase1.py` | **48** | الإعدادات، أمان `HMAC-SHA256`، تطبيع الموبايل المصري، قاعدة البيانات، والـ Repositories. |
 | **Phase 2** | `tests/phase2_adapters_and_services/test_phase2.py` | **66** | محولات Shopify/WooCommerce/JSON/CSV، عميل OpenWA وحل `@lid`، Groq STT، الـ Hybrid RAG، ووكيل الذكاء الاصطناعي. |
-| **Phase 3** | `tests/phase3_workers_api_and_e2e/test_phase3.py` | **65** | الطوابير (Throttle/6h/24h)، نقاط الـ API، الواجهة (`/`, `/styles.css`, `/app.js`)، و18 اختباراً لحالات الحواف النادرة. |
+| **Phase 3** | `tests/phase3_workers_api_and_e2e/test_phase3.py` | **65** | الطوابير (Throttle/6h/24h)، نقاط الـ API، وصفحة الداشبورد على المسار `/` فقط (ملفا `app.js` و `styles.css` موجودان في المستودع لكنهما غير مخدومين ولا تُختبر مساراتهما)، و18 اختباراً لحالات الحواف النادرة. |
 | **Phase 4** | `tests/phase4_risk_scoring/test_phase4.py` | **32** | محرك المخاطر، التوجيه التلقائي، تسجيل نتائج المكالمات، والترحيل التلقائي لقاعدة البيانات. |
 
-```bash
-python scripts/run_all_tests.py
-# TOTAL TESTS RUN: 211 | FAILURES: 0 | ERRORS: 0
-```
+شغّل الحزمة عبر `python scripts/run_all_tests.py` (تعتمد على `unittest` من المكتبة القياسية، فلا حاجة لتثبيت `pytest`)، وسيطبع السكربت سطراً ختامياً بالصيغة `TOTAL TESTS RUN: 211 | FAILURES: 0 | ERRORS: 0`.
 
 ---
 
@@ -286,7 +283,7 @@ python scripts/run_all_tests.py
 | الطريقة | المسار | الوظيفة |
 | :--- | :--- | :--- |
 | `GET` | `/` | تقديم واجهة لوحة العمليات (`dashboard.html`) |
-| `GET` | `/health` | فحص صحة النظام، نوع قاعدة البيانات، وإعدادات OpenWA والـ Risk |
+| `GET` | `/health` | فحص صحة النظام، نوع قاعدة البيانات، محرك OpenWA، ووضع الطوابير، مع قائمة بأي مشاكل في الإعدادات (`config_issues`) |
 | `POST` | `/api/webhooks/store` | استقبال طلب واحد أو دفعة من Shopify / WooCommerce / Custom JSON |
 | `POST` | `/api/webhooks/store/csv` | استيراد دفعات طلبات بصيغة CSV (ملف أو نص) |
 | `POST` | `/api/whatsapp/incoming` | استقبال الرسائل النصية والبصمات الصوتية من OpenWA |
@@ -295,6 +292,7 @@ python scripts/run_all_tests.py
 | `GET` | `/api/v1/orders/{order_id}` | تفاصيل الطلب وسجل المحادثة الكامل وتفكير الوكيل |
 | `PATCH` | `/api/v1/orders/{order_id}/status` | تغيير حالة الطلب يدوياً من لوحة العمليات |
 | `POST` | `/api/v1/orders/{order_id}/call-outcome` | تسجيل نتيجة المكالمة الهاتفية وتحديث السكور والعنوان |
+| `POST` | `/api/v1/orders/reset-demo` | تصفير الطلبات والمحادثات وسجل التتبع (للتجربة فقط - يُحجب في الإنتاج) |
 | `GET` / `POST` | `/api/v1/knowledge` | عرض وإضافة/تحديث سياسات المتجر (`Store_Knowledge`) |
 | `POST` | `/api/v1/workers/run-anti-ghosting` | تشغيل فحص الـ 6 ساعات (يدعم `?simulate_hours=7`) |
 | `POST` | `/api/v1/workers/run-fallback-escalation` | تشغيل تصعيد الـ 24 ساعة (يدعم `?simulate_hours=25`) |
@@ -303,5 +301,5 @@ python scripts/run_all_tests.py
 
 ## التوثيق الإضافي
 
-* **الدليل المعماري وشرح الكود وربط الـ APIs المجانية:** [docs/ARCHITECTURE\_AND\_CODE\_GUIDE.md](https://www.google.com/search?q=docs/ARCHITECTURE_AND_CODE_GUIDE.md)
-* **تقرير الاختبارات الشامل وسجل حل المشكلات البرمجية:** [docs/TESTING\_AND\_DEBUG\_REPORT.md](https://www.google.com/search?q=docs/TESTING_AND_DEBUG_REPORT.md)
+* **الدليل المعماري وشرح الكود وربط الـ APIs المجانية:** [docs/ARCHITECTURE_AND_CODE_GUIDE.md](docs/ARCHITECTURE_AND_CODE_GUIDE.md)
+* **تقرير الاختبارات الشامل وسجل حل المشكلات البرمجية:** [docs/TESTING_AND_DEBUG_REPORT.md](docs/TESTING_AND_DEBUG_REPORT.md)
