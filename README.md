@@ -160,7 +160,7 @@ COD-Confirmator/
 │   ├── api/
 │   │   ├── deps.py              # ServiceContainer (Dependency Injection)
 │   │   └── v1/endpoints/        # store_webhooks.py, whatsapp_webhooks.py, orders_admin.py, health.py
-│   ├── frontend/templates/      # dashboard.html (CSS/JS مضمّنة)، styles.css + app.js (غير مخدومين حالياً)
+│   ├── frontend/templates/      # dashboard.html (CSS/JS مضمّنة)
 │   └── main.py                  # FastAPI App + Dashboard Route (`/`)
 ├── tests/                       # 211 اختباراً across phase1, phase2, phase3, phase4
 ├── scripts/                     # seed_knowledge.py, init_openwa_session.py, run_scheduler.py, run_all_tests.py
@@ -271,7 +271,7 @@ curl -X POST http://localhost:8000/api/v1/orders/1/call-outcome \
 | :--- | :--- | :---: | :--- |
 | **Phase 1** | `tests/phase1_core_and_db/test_phase1.py` | **48** | الإعدادات، أمان `HMAC-SHA256`، تطبيع الموبايل المصري، قاعدة البيانات، والـ Repositories. |
 | **Phase 2** | `tests/phase2_adapters_and_services/test_phase2.py` | **66** | محولات Shopify/WooCommerce/JSON/CSV، عميل OpenWA وحل `@lid`، Groq STT، الـ Hybrid RAG، ووكيل الذكاء الاصطناعي. |
-| **Phase 3** | `tests/phase3_workers_api_and_e2e/test_phase3.py` | **65** | الطوابير (Throttle/6h/24h)، نقاط الـ API، وصفحة الداشبورد على المسار `/` فقط (ملفا `app.js` و `styles.css` موجودان في المستودع لكنهما غير مخدومين ولا تُختبر مساراتهما)، و18 اختباراً لحالات الحواف النادرة. |
+| **Phase 3** | `tests/phase3_workers_api_and_e2e/test_phase3.py` | **65** | الطوابير (Throttle/6h/24h)، نقاط الـ API، وصفحة الداشبورد على المسار `/` فقط، و18 اختباراً لحالات الحواف النادرة. |
 | **Phase 4** | `tests/phase4_risk_scoring/test_phase4.py` | **32** | محرك المخاطر، التوجيه التلقائي، تسجيل نتائج المكالمات، والترحيل التلقائي لقاعدة البيانات. |
 
 شغّل الحزمة عبر `python scripts/run_all_tests.py` (تعتمد على `unittest` من المكتبة القياسية، فلا حاجة لتثبيت `pytest`)، وسيطبع السكربت سطراً ختامياً بالصيغة `TOTAL TESTS RUN: 211 | FAILURES: 0 | ERRORS: 0`.
